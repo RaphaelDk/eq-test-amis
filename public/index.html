@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Test du Quotient Empathique (EQ, Baron-Cohen & Wheelwright 2004, VF Weiner & Henry 2007) multi-participants avec classement et graphiques comparatifs." />
+  <title>Quotient Empathique (EQ) — Test de groupe</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --border: #dfe3ea;
+      --border-soft: #eaedf2;
+      --fg: #141821;
+      --muted: #5c6576;
+      --placeholder: #8e97a8;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-fg: #ffffff;
+      --secondary: #e8ecf3;
+      --secondary-fg: #1e2430;
+      --success: #0f766e;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #d97706;
+      --chart-4: #64748b;
+      --chart-5: #dc2626;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0e1116;
+      --surface: #161b22;
+      --surface-2: #1c222c;
+      --border: #2c3544;
+      --border-soft: #232b38;
+      --fg: #eef2f7;
+      --muted: #98a2b3;
+      --placeholder: #687285;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #222a36;
+      --secondary-fg: #e5eaf1;
+      --success: #2dd4bf;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #2dd4bf;
+      --chart-3: #fbbf24;
+      --chart-4: #94a3b8;
+      --chart-5: #fb7185;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    /* Layout */
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--primary); color: var(--primary-fg);
+      font-weight: 700; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 1px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .status-pill.live {
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 35%, transparent);
+      background: color-mix(in srgb, var(--success) 10%, transparent);
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    nav.tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav.tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active { color: var(--fg); border-bottom-color: var(--primary); font-weight: 600; }
+    .badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    main { padding: 20px 0 48px; }
+    .stack > * + * { margin-top: 16px; }
+    .stack-sm > * + * { margin-top: 10px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .subcard {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 14px;
+    }
+
+    .disclaimer {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .disclaimer svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; color: var(--warning); }
+
+    /* Grids */
+    .grid-home { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) { .grid-home { grid-template-columns: 1.35fr 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 760px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .grid-preview { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .grid-preview { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 860px) { .grid-preview { grid-template-columns: repeat(4, 1fr); } }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s, opacity 0.15s, background-color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-fg); }
+    .btn-secondary:hover:not(:disabled) { opacity: 0.88; }
+    .btn-outline { background: var(--surface-2); color: var(--fg); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--secondary); }
+    .btn-danger { background: var(--error); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .icon-btn {
+      width: 34px; height: 34px; padding: 0;
+      border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { color: var(--fg); background: var(--secondary); }
+
+    /* Forms */
+    label.field { display: block; }
+    label.field span.lbl { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input::placeholder, textarea::placeholder { color: var(--placeholder); }
+    .input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    select.compact { width: auto; padding: 6px 10px; font-size: 12px; }
+    textarea { font-size: 12px; resize: vertical; }
+
+    .mode-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .mode-card:hover { border-color: var(--primary); }
+    .mode-card input { margin-top: 3px; accent-color: var(--primary); }
+
+    /* Progress & Bars */
+    .progress-track { height: 8px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.35s cubic-bezier(.22,1,.36,1); }
+
+    /* Quiz options */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 0.12s, border-color 0.12s, background-color 0.12s;
+    }
+    .option-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .option-btn.selected { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .opt-key {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--secondary); color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; flex-shrink: 0;
+    }
+    .option-btn.selected .opt-key { background: rgba(255,255,255,0.22); color: #fff; }
+    .q-text { font-size: 18px; font-weight: 550; line-height: 1.45; margin: 14px 0 22px; min-height: 3em; }
+    @media (min-width: 640px) { .q-text { font-size: 20px; } }
+    .list-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .list-opts { grid-template-columns: repeat(4, 1fr); } }
+    .list-opt-btn {
+      padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      font-size: 12px; font-weight: 500; cursor: pointer; text-align: center;
+    }
+    .list-opt-btn:hover { border-color: var(--primary); }
+    .list-opt-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* KPI */
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    /* Table & mobile cards */
+    .table-wrap { overflow-x: auto; display: none; }
+    .cards-wrap { display: block; }
+    @media (min-width: 740px) { .table-wrap { display: block; } .cards-wrap { display: none; } }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
+    .link-btn { background: none; border: none; padding: 0; font-weight: 600; font-size: 14px; color: var(--fg); cursor: pointer; text-align: left; }
+    .link-btn:hover { color: var(--primary); }
+
+    .pill {
+      display: inline-flex; align-items: center;
+      padding: 2px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-line { width: 12px; height: 2px; display: inline-block; }
+    .legend-sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .chart-scroll { overflow-x: auto; width: 100%; }
+
+    /* Step list */
+    .steps { list-style: none; padding: 0; margin: 0; }
+    .steps li { display: flex; gap: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .steps li + li { margin-top: 10px; }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      background: var(--secondary); color: var(--fg);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+
+    /* Preview item */
+    .preview-btn {
+      width: 100%; text-align: left; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border-soft);
+      border-radius: 11px; padding: 12px; transition: border-color 0.15s;
+    }
+    .preview-btn:hover { border-color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(10, 14, 22, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal {
+      width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0; padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+    @media (min-width: 640px) { .modal { border-radius: 18px; padding: 24px; } }
+
+    .ans-scroll { max-height: 290px; overflow-y: auto; margin-top: 10px; padding-right: 4px; }
+    .ans-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px; }
+    .ans-row:last-child { border-bottom: none; }
+
+    /* Pre & Toast */
+    pre.summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+      margin: 0;
+    }
+    .feedback { font-size: 12px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 60; padding: 8px 16px; border-radius: 999px;
+      background: var(--fg); color: var(--bg);
+      font-size: 12.5px; font-weight: 550;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+
+    kbd {
+      padding: 1px 6px; border-radius: 5px;
+      background: var(--secondary); font-size: 11px;
+      font-family: ui-monospace, monospace;
+    }
+    footer { padding: 8px 0 36px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    h2 { font-size: 18px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+    h3 { font-size: 14px; font-weight: 650; margin: 0; }
+    p { margin: 0; }
+    .animate-in { animation: fadeIn 0.18s ease-out both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .empty-state { text-align: center; padding: 36px 20px; }
+    .empty-state p { max-width: 440px; margin: 8px auto 16px; color: var(--muted); font-size: 13px; }
+    .hr { height: 1px; background: var(--border-soft); margin: 14px 0; }
+    .flex-bar { display: flex; align-items: center; gap: 10px; }
+    .flex-1 { flex: 1; min-width: 0; }
+    .bar-bg { flex: 1; height: 8px; border-radius: 999px; background: var(--secondary); overflow: hidden; display: flex; }
+    .bar-inner { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <span class="logo">EQ</span>
+          <div style="min-width:0">
+            <h1 class="brand-title">Quotient Empathique</h1>
+            <p class="brand-sub">
+              <span>Échelle de Cambridge · Test entre amis</span>
+              <span id="sync-status" class="status-pill"><span class="status-dot"></span><span>Mode local</span></span>
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="icon-btn" title="Changer de thème" aria-label="Changer de thème">◐</button>
+          <button id="header-new-btn" class="btn btn-primary btn-sm">+ Participant</button>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Navigation">
+        <button data-tab="home" class="tab-btn">Accueil</button>
+        <button data-tab="quiz" class="tab-btn">Questionnaire <span id="tab-quiz-badge" class="badge hidden"></span></button>
+        <button data-tab="results" class="tab-btn">Classement <span id="tab-results-badge" class="badge">0</span></button>
+        <button data-tab="share" class="tab-btn">Partager &amp; Importer</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <div class="disclaimer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      <div>
+        <strong style="color:var(--fg)">À titre ludique et informatif :</strong>
+        ce questionnaire (EQ, Baron-Cohen &amp; Wheelwright, 2004 ; VF Weiner &amp; Henry, 2007) mesure l'empathie sur <strong class="tabular" style="color:var(--fg)">0–80</strong>, ce n'est pas un diagnostic médical d'autisme. L'«&nbsp;indice %&nbsp;» affiché correspond simplement à l'échelle inversée <span class="mono">(80 − EQ) / 80</span>.
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <section id="view-home" class="stack animate-in">
+      <div class="grid-home">
+        <div class="card stack-sm">
+          <div>
+            <h2>Nouveau participant</h2>
+            <p class="muted" style="font-size:13px; margin-top:4px" id="home-intro-text">
+              Entrez votre prénom ou pseudo pour démarrer le test et comparer votre score avec vos amis.
+            </p>
+          </div>
+          <form id="start-form" class="stack-sm" style="margin-top:12px">
+            <div class="grid-2">
+              <label class="field">
+                <span class="lbl">Prénom ou pseudo *</span>
+                <input id="input-name" class="input" type="text" maxlength="32" required placeholder="Ex. Camille" />
+              </label>
+              <label class="field">
+                <span class="lbl">Repère normatif (optionnel)</span>
+                <select id="input-group">
+                  <option value="ns">Non précisé (général)</option>
+                  <option value="f">Femme (repère 2004 : 47,2)</option>
+                  <option value="m">Homme (repère 2004 : 41,8)</option>
+                </select>
+              </label>
+            </div>
+
+            <div>
+              <span class="lbl" style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Format du questionnaire</span>
+              <div class="grid-2">
+                <label class="mode-card">
+                  <input type="radio" name="quiz-mode" value="60" checked />
+                  <div class="small">
+                    <div style="font-weight:600">Complet · 60 questions</div>
+                    <div class="muted" style="margin-top:2px">Version exacte du PDF (40 notées + 20 distracteurs, ~7–10 min).</div>
+                  </div>
+                </label>
+                <label class="mode-card">
+                  <input type="radio" name="quiz-mode" value="40" />
+                  <div class="small">
+                    <div style="font-weight:600">Rapide · 40 questions</div>
+                    <div class="muted" style="margin-top:2px">Uniquement les 40 questions comptabilisées (~5 min).</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="row-gap" style="padding-top:4px">
+              <button type="submit" class="btn btn-primary">Commencer le questionnaire</button>
+              <button type="button" id="resume-draft-btn" class="btn btn-secondary hidden">Reprendre</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+          <div class="stack-sm">
+            <h3>Comment le score est calculé</h3>
+            <ul class="steps" style="margin-top:10px">
+              <li><span class="step-num">1</span><span><strong style="color:var(--fg)">40 items notés (0 à 2 pts)</strong> : 21 formulations directes et 19 inversées, soit un total officiel sur <strong class="tabular" style="color:var(--fg)">80</strong>.</span></li>
+              <li><span class="step-num">2</span><span><strong style="color:var(--fg)">20 items distracteurs</strong> (0 pt) : présents dans la version complète pour limiter le biais d'attention.</span></li>
+              <li><span class="step-num">3</span><span><strong style="color:var(--fg)">Indice EQ inversé (%)</strong> : plus l'EQ est bas, plus l'indice <span class="mono">(80 − EQ) / 80</span> est élevé.</span></li>
+            </ul>
+          </div>
+          <div class="subcard small">
+            <div style="font-weight:600;margin-bottom:6px">Repères Baron-Cohen &amp; Wheelwright (2004)</div>
+            <div class="grid-2 muted tabular" style="gap:4px 12px">
+              <div>Seuil de recherche : <strong style="color:var(--fg)">≤ 30</strong></div>
+              <div>Moy. groupe TSA : <strong style="color:var(--fg)">20,4</strong></div>
+              <div>Moy. hommes : <strong style="color:var(--fg)">41,8</strong></div>
+              <div>Moy. femmes : <strong style="color:var(--fg)">47,2</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <h3>Participants enregistrés</h3>
+            <p id="home-group-subtitle" class="small muted" style="margin-top:2px">Aucun participant pour l'instant.</p>
+          </div>
+          <div class="row-gap">
+            <button id="home-refresh-btn" class="btn btn-outline btn-sm hidden">Actualiser</button>
+            <button id="load-demo-btn" class="btn btn-secondary btn-sm">Charger 4 exemples</button>
+            <button id="home-go-results-btn" class="btn btn-secondary btn-sm hidden">Voir le classement →</button>
+          </div>
+        </div>
+        <div id="home-group-preview" class="grid-preview"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="view-quiz" class="stack hidden animate-in">
+      <div id="quiz-empty" class="card empty-state hidden">
+        <h2>Aucune session active</h2>
+        <p>Saisissez le prénom ou pseudo d'un participant dans l'onglet Accueil pour démarrer le questionnaire.</p>
+        <button id="quiz-empty-btn" class="btn btn-primary">Ajouter un participant</button>
+      </div>
+
+      <div id="quiz-active" class="stack">
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div class="row-gap">
+              <span id="quiz-participant-label" class="badge" style="font-size:12px;padding:3px 10px">—</span>
+              <span id="quiz-mode-label" class="small muted"></span>
+            </div>
+            <div class="row-gap">
+              <button id="quiz-view-toggle" class="btn btn-outline btn-sm">Vue liste</button>
+              <button id="quiz-cancel-btn" class="btn btn-outline btn-sm" style="color:var(--error)">Abandonner</button>
+            </div>
+          </div>
+          <div>
+            <div class="row-between small muted tabular" style="margin-bottom:6px">
+              <span id="quiz-progress-text">0 / 60 répondues</span>
+              <span id="quiz-eta-text">~8 min restantes</span>
+            </div>
+            <div class="progress-track"><div id="quiz-progress-bar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div id="quiz-single-wrap" class="stack-sm">
+          <div class="card">
+            <div class="row-between small muted tabular">
+              <strong id="q-counter" style="color:var(--fg)">Question 1 sur 60</strong>
+              <span id="q-orig-num">Item #1 du PDF</span>
+            </div>
+            <p id="q-text" class="q-text"></p>
+            <div id="q-options" class="grid-2"></div>
+            <div class="hr"></div>
+            <div class="row-between">
+              <div class="row-gap">
+                <button id="q-prev-btn" class="btn btn-outline btn-sm">← Précédente</button>
+                <button id="q-next-btn" class="btn btn-outline btn-sm">Suivante →</button>
+              </div>
+              <label class="small muted" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none">
+                <input id="q-autoadvance" type="checkbox" checked style="accent-color:var(--primary)" /> Passage auto
+              </label>
+            </div>
+          </div>
+          <div class="row-between small muted" style="padding:0 4px">
+            <span>Astuce clavier : <kbd>1</kbd>–<kbd>4</kbd> pour répondre, <kbd>←</kbd>/<kbd>→</kbd> pour naviguer.</span>
+            <button id="q-finish-btn" class="btn btn-primary hidden">Valider et voir le résultat →</button>
+          </div>
+        </div>
+
+        <div id="quiz-list-wrap" class="stack-sm hidden">
+          <div id="quiz-list-items" class="stack-sm"></div>
+          <div class="row-between" style="padding-top:6px">
+            <div class="row-gap">
+              <button id="list-prev-page" class="btn btn-outline btn-sm">← Page préc.</button>
+              <span id="list-page-info" class="small muted tabular">Page 1 / 6</span>
+              <button id="list-next-page" class="btn btn-outline btn-sm">Page suiv. →</button>
+            </div>
+            <button id="list-finish-btn" class="btn btn-primary">Calculer mon score</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="view-results" class="stack hidden animate-in">
+      <div id="results-empty" class="card empty-state">
+        <h2>Le classement est encore vide</h2>
+        <p>Partagez ce lien à vos amis, répondez chacun votre tour ou importez des codes pour comparer vos résultats.</p>
+        <div class="row-gap" style="justify-content:center">
+          <button id="results-empty-start" class="btn btn-primary">+ Ajouter un participant</button>
+          <button id="results-empty-demo" class="btn btn-secondary">Charger 4 exemples</button>
+        </div>
+      </div>
+
+      <div id="results-content" class="stack hidden">
+        <div class="grid-4">
+          <div class="card" style="padding:16px"><div class="kpi-label">Participants</div><div id="kpi-count" class="kpi-val">0</div></div>
+          <div class="card" style="padding:16px"><div class="kpi-label">Score EQ moyen</div><div class="kpi-val"><span id="kpi-eq-avg">—</span> <span class="small muted" style="font-weight:400">/ 80</span></div></div>
+          <div class="card" style="padding:16px"><div class="kpi-label">Indice inversé moy.</div><div class="kpi-val"><span id="kpi-pct-avg">—</span> <span class="small muted" style="font-weight:400">%</span></div></div>
+          <div class="card" style="padding:16px"><div class="kpi-label">Sous le seuil (≤ 30)</div><div id="kpi-cutoff-count" class="kpi-val">0</div></div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <h2>Comparatif sur l'échelle EQ (0 → 80)</h2>
+              <p class="small muted">Plus un point est à gauche (EQ bas), plus l'indice EQ inversé (%) est élevé.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-line" style="background:var(--warning)"></span>Seuil 30</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--chart-1)"></span>H 41,8</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--chart-2)"></span>F 47,2</span>
+            </div>
+          </div>
+          <div id="spectrum-chart" class="chart-scroll"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2>Classement des participants</h2>
+            <div class="row-gap">
+              <button id="results-refresh-btn" class="btn btn-outline btn-sm hidden">Actualiser</button>
+              <label class="small muted" style="display:inline-flex;align-items:center;gap:6px">
+                Trier
+                <select id="sort-select" class="compact">
+                  <option value="pct-desc">Indice % décroissant</option>
+                  <option value="eq-desc">Score EQ décroissant</option>
+                  <option value="name-asc">Pseudo (A → Z)</option>
+                  <option value="date-desc">Plus récents</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:42px">#</th>
+                  <th>Participant</th>
+                  <th style="text-align:right">Score EQ</th>
+                  <th style="width:200px">Indice inversé (%)</th>
+                  <th>Niveau ARC</th>
+                  <th style="text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-tbody"></tbody>
+            </table>
+          </div>
+          <div id="leaderboard-cards" class="cards-wrap stack-sm"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <h2>Comparatif par sous-échelle (Lawrence et al., 2004)</h2>
+              <p class="small muted">Pourcentage obtenu sur chacune des 3 dimensions (cognitive /22, émotionnelle /22, habiletés sociales /12).</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-sq" style="background:var(--chart-1)"></span>Cognitive</span>
+              <span class="legend-item"><span class="legend-sq" style="background:var(--chart-2)"></span>Émotionnelle</span>
+              <span class="legend-item"><span class="legend-sq" style="background:var(--chart-3)"></span>Habiletés sociales</span>
+            </div>
+          </div>
+          <div id="subscales-chart" class="chart-scroll"></div>
+        </div>
+
+        <div id="divisive-card" class="card stack-sm hidden">
+          <div>
+            <h2>Questions qui divisent le plus votre groupe</h2>
+            <p class="small muted">Idéal pour lancer le débat entre amis (calculé sur l'écart de vos réponses).</p>
+          </div>
+          <div id="divisive-list" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARE & IMPORT -->
+    <section id="view-share" class="stack hidden animate-in">
+      <div class="grid-2" style="gap:16px">
+        <div class="card stack-sm">
+          <div>
+            <h2>Partager le site &amp; les résultats</h2>
+            <p class="small muted" style="margin-top:4px" id="share-mode-desc">
+              Envoyez le lien de ce site à vos amis, ou exportez un récapitulatif texte / CSV / JSON.
+            </p>
+          </div>
+          <div class="row-gap">
+            <button id="copy-link-btn" class="btn btn-primary btn-sm">Copier le lien du site</button>
+            <button id="copy-summary-btn" class="btn btn-secondary btn-sm">Copier le récap texte</button>
+            <button id="copy-all-codes-btn" class="btn btn-outline btn-sm">Copier tous les codes</button>
+          </div>
+          <div class="row-gap">
+            <button id="export-csv-btn" class="btn btn-outline btn-sm">Télécharger CSV</button>
+            <button id="export-json-btn" class="btn btn-outline btn-sm">Télécharger JSON</button>
+          </div>
+          <div id="share-preview-wrap" class="hidden stack-sm" style="margin-top:6px">
+            <span class="small muted">Aperçu du récapitulatif :</span>
+            <pre id="share-summary-preview" class="summary-box mono"></pre>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div>
+            <h2>Importer des amis</h2>
+            <p class="small muted" style="margin-top:4px">Collez un ou plusieurs codes <span class="mono">EQ1:…</span> (un par ligne) ou un fichier <span class="mono">.json</span>.</p>
+          </div>
+          <textarea id="import-textarea" rows="5" class="mono" placeholder="Collez ici les codes EQ1:... ou du JSON..."></textarea>
+          <div class="row-gap">
+            <button id="import-apply-btn" class="btn btn-primary btn-sm">Importer les codes</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer">
+              Importer .json
+              <input id="import-file-input" type="file" accept=".json,application/json,text/plain" class="hidden" />
+            </label>
+          </div>
+          <div id="import-feedback" class="feedback hidden"></div>
+        </div>
+      </div>
+
+      <div class="card row-between">
+        <div>
+          <h3>Réinitialiser les données</h3>
+          <p class="small muted" id="reset-desc">Supprime tous les participants enregistrés.</p>
+        </div>
+        <div class="row-gap">
+          <button id="reset-all-btn" class="btn btn-outline btn-sm" style="color:var(--error)">Tout effacer</button>
+          <button id="reset-confirm-btn" class="btn btn-danger btn-sm hidden">Confirmer</button>
+          <button id="reset-cancel-btn" class="btn btn-secondary btn-sm hidden">Annuler</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    Source : <strong style="color:var(--fg)">The Cambridge Behaviour Scale — Quotient Empathique (EQ)</strong>, S. Baron-Cohen &amp; S. Wheelwright (2004), <em>J. Autism Dev. Disord.</em> 34(2):163–175. Adaptation française : L. Weiner &amp; J. Henry (2007). Sous-échelles selon Lawrence et al. (2004).
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal stack-sm">
+      <div class="row-between" style="align-items:flex-start">
+        <div>
+          <div class="row-gap">
+            <h2 id="detail-name">—</h2>
+            <span id="detail-band-badge" class="pill"></span>
+          </div>
+          <p id="detail-meta" class="small muted" style="margin-top:3px"></p>
+        </div>
+        <button id="detail-close-btn" class="icon-btn" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard">
+          <div class="small muted">Score EQ officiel (empathie)</div>
+          <div class="kpi-val"><span id="detail-eq">—</span> <span class="small muted" style="font-weight:400">/ 80</span></div>
+          <p id="detail-band-desc" class="small muted" style="margin-top:6px"></p>
+        </div>
+        <div class="subcard">
+          <div class="small muted">Indice EQ inversé (indicatif, non médical)</div>
+          <div class="kpi-val"><span id="detail-pct">—</span> <span class="small muted" style="font-weight:400">%</span></div>
+          <p class="small muted" style="margin-top:6px">Calculé par <span class="mono">(80 − EQ) / 80</span>. Ne constitue pas un diagnostic d'autisme.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="small" style="font-weight:600;margin-bottom:4px">Positionnement par rapport aux moyennes (2004)</div>
+        <div id="detail-gauge" class="chart-scroll"></div>
+      </div>
+
+      <div class="stack-sm">
+        <div class="small" style="font-weight:600">Détail des scores (total = 80 pts)</div>
+        <div id="detail-subscales" class="stack-sm"></div>
+      </div>
+
+      <div class="row-gap" style="padding-top:8px;border-top:1px solid var(--border-soft)">
+        <button id="detail-copy-code-btn" class="btn btn-primary btn-sm">Copier mon code</button>
+        <button id="detail-next-friend-btn" class="btn btn-secondary btn-sm">+ Participant suivant</button>
+        <button id="detail-go-ranking-btn" class="btn btn-outline btn-sm">Voir le classement</button>
+      </div>
+
+      <details class="subcard">
+        <summary class="small" style="font-weight:600;cursor:pointer">Voir le détail des réponses</summary>
+        <div id="detail-answers-list" class="ans-scroll"></div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. OFFICIAL EQ-60 FRENCH DATA (Weiner & Henry, 2007)
+    // =========================================================
+    const QUESTIONS = [
+      { id: 1, text: "Je remarque facilement si quelqu'un souhaite prendre part à la conversation." },
+      { id: 2, text: "Je préfère les animaux aux humains." },
+      { id: 3, text: "J'essaie de suivre les tendances actuelles et la mode." },
+      { id: 4, text: "Je trouve difficile d'expliquer aux autres des choses que je comprends facilement si eux ne les comprennent pas du premier coup." },
+      { id: 5, text: "Je rêve presque toutes les nuits." },
+      { id: 6, text: "J'apprécie vraiment de prendre soin des autres." },
+      { id: 7, text: "J'essaie de résoudre mes problèmes par moi-même plutôt que d'en discuter avec les autres." },
+      { id: 8, text: "Je trouve difficile de savoir quoi faire en société." },
+      { id: 9, text: "C'est tôt le matin que je suis au mieux de ma forme." },
+      { id: 10, text: "Souvent on me dit que je suis allé(e) trop loin pour défendre mon opinion dans une discussion." },
+      { id: 11, text: "Ça ne me gêne pas d'arriver en retard à un rendez-vous avec un(e) ami(e)." },
+      { id: 12, text: "Les relations amicales et sentimentales sont vraiment trop compliquées, donc j'ai tendance à ne pas m'en soucier." },
+      { id: 13, text: "Je ne transgresserais jamais une loi, aussi mineure soit-elle." },
+      { id: 14, text: "J'ai souvent du mal à juger si quelque chose est grossier ou poli." },
+      { id: 15, text: "Au cours d'une conversation, j'ai tendance à me concentrer sur mes propres idées plutôt que sur ce que peut penser la personne qui m'écoute." },
+      { id: 16, text: "Je préfère les farces aux histoires drôles." },
+      { id: 17, text: "Je vis au jour le jour plutôt que de me projeter dans l'avenir." },
+      { id: 18, text: "Quand j'étais enfant, j'aimais découper des vers de terre pour voir ce qu'il se passait." },
+      { id: 19, text: "Je comprends vite si une personne dit quelque chose mais en pense une autre." },
+      { id: 20, text: "J'ai tendance à avoir des opinions bien arrêtées sur la moralité." },
+      { id: 21, text: "Il m'est difficile de comprendre pourquoi certaines choses affectent autant les gens." },
+      { id: 22, text: "Je trouve facile de me mettre à la place des autres." },
+      { id: 23, text: "Je pense que les bonnes manières sont ce que les parents peuvent enseigner de plus important à leurs enfants." },
+      { id: 24, text: "J'aime faire les choses sous l'impulsion du moment." },
+      { id: 25, text: "Je suis doué(e) pour prédire ce que quelqu'un pourrait ressentir." },
+      { id: 26, text: "Je repère facilement si dans un groupe quelqu'un se sent mal à l'aise ou embarrassé." },
+      { id: 27, text: "Si je dis quelque chose qui offense quelqu'un, je pense que c'est son problème et non le mien." },
+      { id: 28, text: "Si quelqu'un me demande si j'aime sa coupe de cheveux, je réponds honnêtement, même si elle ne me plait pas." },
+      { id: 29, text: "Je ne me rends pas toujours compte pourquoi quelqu'un devrait se sentir offensé par une remarque." },
+      { id: 30, text: "On me dit souvent que je suis imprévisible." },
+      { id: 31, text: "J'aime être le centre d'intérêt en société." },
+      { id: 32, text: "Ça ne me bouleverse pas vraiment de voir quelqu'un pleurer." },
+      { id: 33, text: "J'aime parler de politique." },
+      { id: 34, text: "Je suis très direct(e), ce que les gens prennent souvent pour de l'impolitesse, alors que ce n'est pas mon intention." },
+      { id: 35, text: "Je n'ai pas tendance à considérer les situations sociales comme déroutantes." },
+      { id: 36, text: "On me dit que je suis doué(e) pour comprendre ce que les gens ressentent et pensent." },
+      { id: 37, text: "Lorsque je parle aux gens, j'ai tendance à parler de leurs propres expériences plutôt que des miennes." },
+      { id: 38, text: "Je suis bouleversé(e) lorsque je vois un animal souffrir." },
+      { id: 39, text: "Je suis capable de prendre des décisions sans être influencé(e) par les sentiments des gens." },
+      { id: 40, text: "Je n'arrive pas à me détendre tant que je n'ai pas fini de faire tout ce que j'avais prévu pour la journée." },
+      { id: 41, text: "Je remarque facilement si quelqu'un est intéressé ou ennuyé par ce que je dis." },
+      { id: 42, text: "Je suis bouleversé(e) quand je vois des gens souffrir aux informations." },
+      { id: 43, text: "Généralement, mes amis me parlent de leurs problèmes car ils disent que je suis très compréhensif(ve)." },
+      { id: 44, text: "Je peux sentir quand je dérange quelqu'un, même si la personne ne me le dit pas." },
+      { id: 45, text: "Je me lance souvent dans de nouveaux passe-temps, mais je m'en lasse rapidement et je passe à autre chose." },
+      { id: 46, text: "Souvent les gens me disent que je suis allé(e) trop loin en les taquinant." },
+      { id: 47, text: "Je serais bien trop anxieux(se) pour aller sur des montagnes russes." },
+      { id: 48, text: "On me dit souvent que je suis insensible, mais je ne vois pas toujours pourquoi." },
+      { id: 49, text: "Si je vois une personne étrangère dans un groupe, je considère que c'est à elle de faire l'effort de s'intégrer." },
+      { id: 50, text: "En général, je reste émotionnellement détaché(e) lorsque je regarde un film." },
+      { id: 51, text: "J'aime être très organisé(e) dans ma vie de tous les jours, et je fais souvent des listes de ce que je dois faire." },
+      { id: 52, text: "Je peux voir rapidement et intuitivement comment une personne se sent." },
+      { id: 53, text: "Je n'aime pas prendre de risque." },
+      { id: 54, text: "Je peux facilement déterminer de quoi une personne voudrait parler." },
+      { id: 55, text: "Je peux dire si quelqu'un cache ses véritables émotions." },
+      { id: 56, text: "Avant de prendre une décision, je pèse toujours le pour et le contre." },
+      { id: 57, text: "Je n'évalue pas sciemment les règles en jeu dans les situations sociales." },
+      { id: 58, text: "Je suis doué(e) pour prédire ce qu'une personne va faire." },
+      { id: 59, text: "J'ai tendance à être impliqué(e) émotionnellement dans les problèmes de mes amis." },
+      { id: 60, text: "Généralement, je peux comprendre le point de vue de mon interlocuteur, même si je ne suis pas d'accord." }
+    ];
+
+    const FORWARD_IDS = new Set([1, 6, 19, 22, 25, 26, 35, 36, 37, 38, 41, 42, 43, 44, 52, 54, 55, 57, 58, 59, 60]);
+    const REVERSED_IDS = new Set([4, 8, 10, 11, 12, 14, 15, 18, 21, 27, 28, 29, 32, 34, 39, 46, 48, 49, 50]);
+    const FILLER_IDS = new Set([2, 3, 5, 7, 9, 13, 16, 17, 20, 23, 24, 30, 31, 33, 40, 45, 47, 51, 53, 56]);
+
+    const SUBSCALES = {
+      cognitive: { label: "Empathie cognitive", ids: [1, 19, 25, 26, 36, 41, 44, 52, 54, 55, 58], max: 22, colorVar: "--chart-1" },
+      emotional: { label: "Empathie émotionnelle", ids: [6, 21, 22, 27, 29, 32, 42, 43, 48, 50, 59], max: 22, colorVar: "--chart-2" },
+      social: { label: "Habiletés sociales", ids: [4, 8, 12, 14, 35, 57], max: 12, colorVar: "--chart-3" },
+      other: { label: "Autres items cotés", ids: [10, 11, 15, 18, 28, 34, 37, 38, 39, 46, 49, 60], max: 24, colorVar: "--chart-4" }
+    };
+
+    const OPTIONS = [
+      { value: 0, label: "Tout à fait d'accord", short: "Tout à fait +" },
+      { value: 1, label: "Plutôt d'accord", short: "Plutôt +" },
+      { value: 2, label: "Plutôt pas d'accord", short: "Plutôt −" },
+      { value: 3, label: "Pas du tout d'accord", short: "Pas du tout −" }
+    ];
+
+    const STORAGE_KEY_PARTICIPANTS = "eq_group_participants_v1";
+    const STORAGE_KEY_DRAFT = "eq_group_draft_v1";
+    const STORAGE_KEY_THEME = "eq_group_theme_v1";
+
+    // =========================================================
+    // 2. HELPERS & SCORING
+    // =========================================================
+    function scoreItem(id, val) {
+      if (val === undefined || val === null) return 0;
+      if (FORWARD_IDS.has(id)) return val === 0 ? 2 : val === 1 ? 1 : 0;
+      if (REVERSED_IDS.has(id)) return val === 3 ? 2 : val === 2 ? 1 : 0;
+      return 0;
+    }
+
+    function computeScores(answers) {
+      let total = 0;
+      for (const q of QUESTIONS) total += scoreItem(q.id, answers[q.id]);
+      const sub = {};
+      for (const [k, def] of Object.entries(SUBSCALES)) {
+        sub[k] = def.ids.reduce((acc, id) => acc + scoreItem(id, answers[id]), 0);
+      }
+      return { total, inversePct: Math.round(((80 - total) / 80) * 100), sub };
+    }
+
+    function getBand(eq) {
+      if (eq <= 30) return { label: "Sous le seuil (≤ 30)", short: "≤ 30 · Très bas", colorVar: "--error", desc: "Dans l'étude de Baron-Cohen & Wheelwright (2004), 81 % des adultes diagnostiqués AS/TSA obtenaient 30 ou moins (contre 12 % du groupe témoin). Cela reflète des traits empathiques déclarés plus faibles, sans être un diagnostic." };
+      if (eq <= 32) return { label: "Bas (31–32)", short: "31–32 · Bas", colorVar: "--warning", desc: "Juste au-dessus du seuil de recherche de 30, dans la tranche basse selon les repères de l'Autism Research Centre." };
+      if (eq <= 52) return { label: "Moyen (33–52)", short: "33–52 · Moyen", colorVar: "--chart-1", desc: "Dans la moyenne de la population générale (hommes ≈ 41,8 ; femmes ≈ 47,2 dans l'étude de 2004)." };
+      if (eq <= 63) return { label: "Élevé (53–63)", short: "53–63 · Élevé", colorVar: "--success", desc: "Au-dessus de la moyenne : bonne aisance déclarée pour repérer et partager les émotions des autres." };
+      return { label: "Très élevé (64–80)", short: "64–80 · Très élevé", colorVar: "--chart-2", desc: "Score très élevé traduisant une forte sensibilité aux émotions et intentions d'autrui." };
+    }
+
+    const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
+    const genId = () => "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+
+    function encodeParticipantCode(p) {
+      const a = QUESTIONS.map(q => (p.answers && p.answers[q.id] !== undefined) ? String(p.answers[q.id]) : "-").join("");
+      const json = JSON.stringify({ v: 1, id: p.id, n: p.name, g: p.group || "ns", m: p.mode || "60", t: p.createdAt || Date.now(), a });
+      return "EQ1:" + btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }
+
+    function decodeParticipantCode(raw) {
+      const s = raw.trim();
+      if (!s.startsWith("EQ1:")) throw new Error("Format invalide");
+      let b64 = s.slice(4).replace(/-/g,"+").replace(/_/g,"/");
+      while (b64.length % 4) b64 += "=";
+      const obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (!obj || typeof obj.n !== "string" || typeof obj.a !== "string" || obj.a.length !== 60) throw new Error("Code incomplet");
+      const answers = {};
+      for (let i = 0; i < 60; i++) if (obj.a[i] >= "0" && obj.a[i] <= "3") answers[i + 1] = Number(obj.a[i]);
+      return {
+        id: obj.id || genId(),
+        name: obj.n.slice(0, 32).trim() || "Anonyme",
+        group: ["f","m","ns"].includes(obj.g) ? obj.g : "ns",
+        mode: obj.m === "40" ? "40" : "60",
+        createdAt: typeof obj.t === "number" ? obj.t : Date.now(),
+        answers,
+        ...computeScores(answers)
+      };
+    }
+
+    // =========================================================
+    // 3. STATE & AUTO-DETECT SHARED SERVER
+    // =========================================================
+    const state = {
+      serverMode: false,
+      protectedDelete: false,
+      tab: "home",
+      participants: [],
+      draft: null,
+      sortBy: "pct-desc",
+      detailId: null
+    };
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem(STORAGE_KEY_THEME, t); } catch {}
+      if (state.tab === "results") renderResults();
+      if (state.detailId) openDetail(state.detailId);
+    }
+
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(STORAGE_KEY_THEME); } catch {}
+      const preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      applyTheme(saved || preferred);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else fallbackCopy(text, msg);
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast(msg); } catch { showToast("Copie impossible"); }
+      document.body.removeChild(ta);
+    }
+
+    function saveLocalParticipants() {
+      try { localStorage.setItem(STORAGE_KEY_PARTICIPANTS, JSON.stringify(state.participants)); } catch {}
+    }
+    function saveDraft() {
+      try {
+        if (state.draft) localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(state.draft));
+        else localStorage.removeItem(STORAGE_KEY_DRAFT);
+      } catch {}
+    }
+
+    function updateSyncUI() {
+      const pill = document.getElementById("sync-status");
+      const refreshBtns = [document.getElementById("home-refresh-btn"), document.getElementById("results-refresh-btn")];
+      if (state.serverMode) {
+        pill.classList.add("live");
+        pill.innerHTML = `<span class="status-dot"></span><span>Partagé en direct</span>`;
+        document.getElementById("home-intro-text").textContent = "Tout le monde répond sur ce même lien et les résultats s'ajoutent automatiquement au classement partagé.";
+        document.getElementById("share-mode-desc").textContent = "Mode partagé en direct actif : envoyez simplement le lien de cette page à vos amis !";
+        document.getElementById("reset-desc").textContent = "Supprime tous les participants enregistrés sur le serveur partagé.";
+        refreshBtns.forEach(b => b.classList.remove("hidden"));
+      } else {
+        pill.classList.remove("live");
+        pill.innerHTML = `<span class="status-dot"></span><span>Mode local</span>`;
+        document.getElementById("home-intro-text").textContent = "Répondez à tour de rôle sur cet appareil, ou utilisez l'onglet Partager & Importer pour fusionner les codes EQ1:… de vos amis.";
+        document.getElementById("share-mode-desc").textContent = "Aucun serveur détecté : vos amis répondent sur leur navigateur et vous envoient leur code EQ1:… à importer ici.";
+        document.getElementById("reset-desc").textContent = "Supprime tous les participants enregistrés dans ce navigateur.";
+        refreshBtns.forEach(b => b.classList.add("hidden"));
+      }
+    }
+
+    async function fetchServerParticipants(silent = false) {
+      if (!state.serverMode) return;
+      try {
+        const res = await fetch("/api/participants", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.participants)) {
+          state.participants = data.participants.map(p => ({ ...p, ...computeScores(p.answers || {}) }));
+          renderAll();
+          if (!silent) showToast("Classement actualisé");
+        }
+      } catch {
+        if (!silent) showToast("Impossible de joindre le serveur");
+      }
+    }
+
+    async function detectBackend() {
+      // Skip fetch when opened directly as file://
+      if (location.protocol === "file:") return false;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1600);
+        const res = await fetch("/api/health", { signal: ctrl.signal, cache: "no-store" });
+        clearTimeout(t);
+        if (!res.ok) return false;
+        const info = await res.json();
+        if (info && info.ok && info.mode === "shared-server") {
+          state.serverMode = true;
+          state.protectedDelete = Boolean(info.protectedDelete);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    async function saveParticipant(p) {
+      if (state.serverMode) {
+        const res = await fetch("/api/participants", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(p)
+        });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          throw new Error(e.error || "Erreur serveur");
+        }
+        const data = await res.json();
+        const saved = { ...data.participant, ...computeScores(data.participant.answers || {}) };
+        const idx = state.participants.findIndex(x => x.id === saved.id);
+        if (idx >= 0) state.participants[idx] = saved;
+        else state.participants.push(saved);
+        return saved;
+      } else {
+        const idx = state.participants.findIndex(x => x.id === p.id);
+        if (idx >= 0) state.participants[idx] = p;
+        else state.participants.push(p);
+        saveLocalParticipants();
+        return p;
+      }
+    }
+
+    async function deleteParticipant(id) {
+      if (state.serverMode) {
+        const res = await fetch(`/api/participants/${encodeURIComponent(id)}`, { method: "DELETE" });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          showToast(e.error || "Suppression impossible");
+          return;
+        }
+      }
+      state.participants = state.participants.filter(x => x.id !== id);
+      if (!state.serverMode) saveLocalParticipants();
+      renderAll();
+      showToast("Participant supprimé");
+    }
+
+    async function resetAllParticipants() {
+      if (state.serverMode) {
+        const res = await fetch("/api/participants", { method: "DELETE" });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          showToast(e.error || "Réinitialisation impossible");
+          return;
+        }
+      }
+      state.participants = [];
+      state.draft = null;
+      saveLocalParticipants();
+      saveDraft();
+      renderAll();
+      showToast("Toutes les données ont été effacées");
+    }
+
+    async function boot() {
+      initTheme();
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY_DRAFT) || "null");
+        if (d && d.name) state.draft = d;
+      } catch {}
+
+      await detectBackend();
+      updateSyncUI();
+
+      if (state.serverMode) {
+        await fetchServerParticipants(true);
+        // Periodic live sync every 12s while viewing results/home
+        setInterval(() => {
+          if (!document.hidden && (state.tab === "results" || state.tab === "home")) {
+            fetchServerParticipants(true);
+          }
+        }, 12000);
+      } else {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_PARTICIPANTS) || "[]");
+          if (Array.isArray(saved)) state.participants = saved.map(p => ({ ...p, ...computeScores(p.answers || {}) }));
+        } catch {}
+      }
+
+      // Auto-import from ?data=EQ1:...
+      try {
+        const dp = new URLSearchParams(location.search).get("data");
+        if (dp) {
+          const p = decodeParticipantCode(dp);
+          await saveParticipant(p);
+          showToast(`${p.name} importé depuis le lien`);
+          state.tab = "results";
+          history.replaceState({}, "", location.pathname);
+        }
+      } catch {}
+
+      bindEvents();
+      setTab(state.tab);
+    }
+
+    // =========================================================
+    // 4. DEMO DATA
+    // =========================================================
+    async function loadDemoParticipants() {
+      const templates = [
+        { id: "demo_camille", name: "Camille (démo)", group: "f", target: 56 },
+        { id: "demo_lucas", name: "Lucas (démo)", group: "m", target: 42 },
+        { id: "demo_ines", name: "Inès (démo)", group: "f", target: 31 },
+        { id: "demo_thomas", name: "Thomas (démo)", group: "m", target: 22 }
+      ];
+      const batch = templates.map((tpl, tIdx) => {
+        const answers = {};
+        let seed = (tIdx + 1) * 137;
+        const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+        const pStrong = Math.min(0.85, Math.max(0.05, tpl.target / 80 - 0.1));
+        const pMild = Math.min(0.7, Math.max(0.15, (tpl.target / 80) * 0.6 + 0.15));
+        for (const q of QUESTIONS) {
+          const r = rand();
+          if (FILLER_IDS.has(q.id)) answers[q.id] = Math.floor(r * 4);
+          else if (FORWARD_IDS.has(q.id)) answers[q.id] = r < pStrong ? 0 : r < pStrong + pMild ? 1 : r < 0.85 ? 2 : 3;
+          else answers[q.id] = r < pStrong ? 3 : r < pStrong + pMild ? 2 : r < 0.85 ? 1 : 0;
+        }
+        return { id: tpl.id, name: tpl.name, group: tpl.group, mode: "60", createdAt: Date.now() - (4 - tIdx) * 60000, answers, ...computeScores(answers) };
+      });
+      if (state.serverMode) {
+        const res = await fetch("/api/participants/import", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ participants: batch })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          state.participants = d.participants;
+        }
+      } else {
+        batch.forEach(p => { if (!state.participants.some(x => x.id === p.id)) state.participants.push(p); });
+        saveLocalParticipants();
+      }
+      renderAll();
+      showToast("4 participants d'exemple ajoutés");
+    }
+
+    // =========================================================
+    // 5. NAVIGATION & RENDERING
+    // =========================================================
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["home","quiz","results","share"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== tab));
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getActiveQuestions() {
+      if (!state.draft) return [];
+      return state.draft.mode === "40" ? QUESTIONS.filter(q => !FILLER_IDS.has(q.id)) : QUESTIONS;
+    }
+
+    function getSorted(by = state.sortBy) {
+      const list = [...state.participants];
+      if (by === "eq-desc") return list.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+      if (by === "name-asc") return list.sort((a, b) => a.name.localeCompare(b.name));
+      if (by === "date-desc") return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return list.sort((a, b) => b.inversePct - a.inversePct || a.total - b.total);
+    }
+
+    function renderBadges() {
+      document.getElementById("tab-results-badge").textContent = String(state.participants.length);
+      const qBadge = document.getElementById("tab-quiz-badge");
+      if (state.draft) {
+        const qs = getActiveQuestions();
+        const ans = qs.filter(q => state.draft.answers[q.id] !== undefined).length;
+        qBadge.textContent = `${ans}/${qs.length}`;
+        qBadge.classList.remove("hidden");
+      } else qBadge.classList.add("hidden");
+    }
+
+    function renderHome() {
+      const resumeBtn = document.getElementById("resume-draft-btn");
+      if (state.draft) {
+        const qs = getActiveQuestions();
+        const ans = qs.filter(q => state.draft.answers[q.id] !== undefined).length;
+        resumeBtn.textContent = `Reprendre : ${state.draft.name} (${ans}/${qs.length})`;
+        resumeBtn.classList.remove("hidden");
+      } else resumeBtn.classList.add("hidden");
+
+      const c = state.participants.length;
+      const sub = document.getElementById("home-group-subtitle");
+      const preview = document.getElementById("home-group-preview");
+      const goRes = document.getElementById("home-go-results-btn");
+      const demoBtn = document.getElementById("load-demo-btn");
+      if (c === 0) {
+        sub.textContent = "Aucun participant pour l'instant.";
+        preview.innerHTML = "";
+        goRes.classList.add("hidden");
+        demoBtn.classList.remove("hidden");
+      } else {
+        const avgEq = Math.round((state.participants.reduce((s, p) => s + p.total, 0) / c) * 10) / 10;
+        const avgPct = Math.round(state.participants.reduce((s, p) => s + p.inversePct, 0) / c);
+        sub.textContent = `${c} participant${c > 1 ? "s" : ""} · EQ moyen ${String(avgEq).replace(".",",")}/80 · Indice moyen ${avgPct} %`;
+        goRes.classList.remove("hidden");
+        demoBtn.classList.toggle("hidden", c >= 4);
+        preview.innerHTML = getSorted("pct-desc").slice(0, 8).map(p => {
+          const b = getBand(p.total);
+          return `<button class="preview-btn" data-open="${esc(p.id)}">
+            <div class="row-between" style="flex-wrap:nowrap">
+              <strong style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</strong>
+              <span class="mono tabular small" style="font-weight:700;color:var(${b.colorVar})">${p.inversePct}%</span>
+            </div>
+            <div class="small muted tabular" style="margin-top:4px">EQ ${p.total}/80 · ${b.short}</div>
+          </button>`;
+        }).join("");
+        preview.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openDetail(el.dataset.open)));
+      }
+    }
+
+    function renderQuiz() {
+      const emptyEl = document.getElementById("quiz-empty");
+      const activeEl = document.getElementById("quiz-active");
+      if (!state.draft) { emptyEl.classList.remove("hidden"); activeEl.classList.add("hidden"); return; }
+      emptyEl.classList.add("hidden"); activeEl.classList.remove("hidden");
+
+      const qs = getActiveQuestions();
+      const total = qs.length;
+      const ans = qs.filter(q => state.draft.answers[q.id] !== undefined).length;
+      const rem = total - ans;
+      const eta = Math.max(1, Math.ceil((rem * 8) / 60));
+
+      document.getElementById("quiz-participant-label").textContent = state.draft.name;
+      document.getElementById("quiz-mode-label").textContent = state.draft.mode === "40" ? "Mode rapide (40 items notés)" : "Version complète (60 items)";
+      document.getElementById("quiz-progress-text").textContent = `${ans} / ${total} répondues`;
+      document.getElementById("quiz-eta-text").textContent = rem === 0 ? "Terminé !" : `~${eta} min restante${eta > 1 ? "s" : ""}`;
+      document.getElementById("quiz-progress-bar").style.width = `${Math.round((ans / total) * 100)}%`;
+
+      const isList = state.draft.viewMode === "list";
+      document.getElementById("quiz-view-toggle").textContent = isList ? "Vue carte" : "Vue liste";
+      document.getElementById("quiz-single-wrap").classList.toggle("hidden", isList);
+      document.getElementById("quiz-list-wrap").classList.toggle("hidden", !isList);
+
+      if (!isList) {
+        if (state.draft.currentIndex < 0) state.draft.currentIndex = 0;
+        if (state.draft.currentIndex >= total) state.draft.currentIndex = total - 1;
+        const q = qs[state.draft.currentIndex];
+        const cur = state.draft.answers[q.id];
+        document.getElementById("q-counter").textContent = `Question ${state.draft.currentIndex + 1} sur ${total}`;
+        document.getElementById("q-orig-num").textContent = `Item #${q.id} du PDF`;
+        document.getElementById("q-text").textContent = q.text;
+        const optsWrap = document.getElementById("q-options");
+        optsWrap.innerHTML = OPTIONS.map((opt, idx) => `
+          <button class="option-btn ${cur === opt.value ? "selected" : ""}" data-opt="${opt.value}">
+            <span class="opt-key">${idx + 1}</span><span>${opt.label}</span>
+          </button>`).join("");
+        optsWrap.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => handleSingleAnswer(q.id, Number(b.dataset.opt))));
+        document.getElementById("q-prev-btn").disabled = state.draft.currentIndex === 0;
+        document.getElementById("q-next-btn").disabled = state.draft.currentIndex === total - 1;
+        document.getElementById("q-finish-btn").classList.toggle("hidden", ans < total);
+      } else {
+        const per = 10, maxPage = Math.ceil(total / per) - 1;
+        if (state.draft.listPage > maxPage) state.draft.listPage = maxPage;
+        const start = state.draft.listPage * per;
+        document.getElementById("list-page-info").textContent = `Page ${state.draft.listPage + 1} / ${maxPage + 1}`;
+        document.getElementById("list-prev-page").disabled = state.draft.listPage === 0;
+        document.getElementById("list-next-page").disabled = state.draft.listPage >= maxPage;
+        const fBtn = document.getElementById("list-finish-btn");
+        fBtn.disabled = ans < total;
+        fBtn.textContent = ans < total ? `Encore ${rem} question${rem > 1 ? "s" : ""}` : "Valider et voir le résultat →";
+
+        const wrap = document.getElementById("quiz-list-items");
+        wrap.innerHTML = qs.slice(start, start + per).map((q, i) => {
+          const val = state.draft.answers[q.id];
+          return `<div class="card stack-sm" style="padding:14px">
+            <div class="row-between" style="flex-wrap:nowrap;align-items:flex-start">
+              <div style="font-weight:550"><span class="mono small muted" style="margin-right:6px">${start + i + 1}.</span>${esc(q.text)}</div>
+              <span class="mono small muted">#${q.id}</span>
+            </div>
+            <div class="list-opts">
+              ${OPTIONS.map(o => `<button class="list-opt-btn ${val === o.value ? "selected" : ""}" data-lq="${q.id}" data-lv="${o.value}">${o.label}</button>`).join("")}
+            </div>
+          </div>`;
+        }).join("");
+        wrap.querySelectorAll("[data-lq]").forEach(b => b.addEventListener("click", () => {
+          state.draft.answers[Number(b.dataset.lq)] = Number(b.dataset.lv);
+          saveDraft(); renderQuiz(); renderBadges();
+        }));
+      }
+    }
+
+    let advTimer = null;
+    function handleSingleAnswer(id, val) {
+      if (!state.draft) return;
+      state.draft.answers[id] = val;
+      saveDraft(); renderQuiz(); renderBadges();
+      const qs = getActiveQuestions();
+      clearTimeout(advTimer);
+      if (document.getElementById("q-autoadvance").checked && state.draft.currentIndex < qs.length - 1) {
+        advTimer = setTimeout(() => {
+          if (!state.draft) return;
+          state.draft.currentIndex += 1;
+          saveDraft(); renderQuiz();
+        }, 170);
+      }
+    }
+
+    async function finishQuiz() {
+      if (!state.draft) return;
+      const qs = getActiveQuestions();
+      const missing = qs.filter(q => state.draft.answers[q.id] === undefined);
+      if (missing.length > 0) {
+        state.draft.currentIndex = qs.findIndex(q => q.id === missing[0].id);
+        state.draft.viewMode = "single";
+        renderQuiz();
+        showToast(`Il reste ${missing.length} question${missing.length > 1 ? "s" : ""} sans réponse`);
+        return;
+      }
+      const p = {
+        id: genId(),
+        name: state.draft.name,
+        group: state.draft.group,
+        mode: state.draft.mode,
+        createdAt: Date.now(),
+        answers: { ...state.draft.answers },
+        ...computeScores(state.draft.answers)
+      };
+      try {
+        const saved = await saveParticipant(p);
+        state.draft = null;
+        saveDraft();
+        setTab("results");
+        openDetail(saved.id);
+        showToast(`Résultat enregistré pour ${saved.name}`);
+      } catch (err) {
+        showToast("Erreur : " + err.message);
+      }
+    }
+
+    function renderResults() {
+      const empty = document.getElementById("results-empty");
+      const content = document.getElementById("results-content");
+      const c = state.participants.length;
+      if (c === 0) { empty.classList.remove("hidden"); content.classList.add("hidden"); return; }
+      empty.classList.add("hidden"); content.classList.remove("hidden");
+
+      const avgEq = Math.round((state.participants.reduce((s, p) => s + p.total, 0) / c) * 10) / 10;
+      const avgPct = Math.round(state.participants.reduce((s, p) => s + p.inversePct, 0) / c);
+      document.getElementById("kpi-count").textContent = String(c);
+      document.getElementById("kpi-eq-avg").textContent = String(avgEq).replace(".", ",");
+      document.getElementById("kpi-pct-avg").textContent = String(avgPct);
+      document.getElementById("kpi-cutoff-count").textContent = String(state.participants.filter(p => p.total <= 30).length);
+
+      const sorted = getSorted();
+      renderSpectrumChart(sorted);
+      renderLeaderboardRows(sorted);
+      renderSubscalesChart(sorted);
+      renderDivisive();
+    }
+
+    function renderSpectrumChart(sorted) {
+      const fg = cssVar("--fg"), muted = cssVar("--muted"), border = cssVar("--border");
+      const W = 720, padL = 132, padR = 58, padT = 28, rowH = 34;
+      const H = padT + sorted.length * rowH + 28, cw = W - padL - padR;
+      const xOf = v => padL + (v / 80) * cw;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;display:block">`;
+      svg += `<rect x="${xOf(0)}" y="${padT}" width="${xOf(30) - xOf(0)}" height="${sorted.length * rowH}" fill="${cssVar("--error")}" fill-opacity="0.07" rx="4"/>`;
+      [0,20,40,60,80].forEach(t => {
+        const x = xOf(t);
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + sorted.length * rowH}" stroke="${border}" stroke-dasharray="2,3"/>`;
+        svg += `<text x="${x}" y="${padT + sorted.length * rowH + 18}" text-anchor="middle" font-size="12" fill="${muted}">${t}</text>`;
+      });
+      [{ v:30, l:"Seuil 30", c:cssVar("--warning") }, { v:41.8, l:"H", c:cssVar("--chart-1") }, { v:47.2, l:"F", c:cssVar("--chart-2") }].forEach(r => {
+        const x = xOf(r.v);
+        svg += `<line x1="${x}" y1="${padT - 6}" x2="${x}" y2="${padT + sorted.length * rowH}" stroke="${r.c}" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+        svg += `<text x="${x}" y="${padT - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="${r.c}">${r.l}</text>`;
+      });
+      sorted.forEach((p, idx) => {
+        const cy = padT + idx * rowH + rowH / 2;
+        const c = cssVar(getBand(p.total).colorVar);
+        const x = xOf(p.total);
+        const nm = p.name.length > 16 ? p.name.slice(0, 15) + "…" : p.name;
+        svg += `<text x="${padL - 10}" y="${cy + 4}" text-anchor="end" font-size="12" font-weight="550" fill="${fg}">${esc(nm)}</text>`;
+        svg += `<line x1="${xOf(0)}" y1="${cy}" x2="${x}" y2="${cy}" stroke="${c}" stroke-width="4" stroke-opacity="0.32" stroke-linecap="round"/>`;
+        svg += `<circle cx="${x}" cy="${cy}" r="6.5" fill="${c}" stroke="${cssVar("--surface")}" stroke-width="2" style="cursor:pointer" data-svg-id="${esc(p.id)}"/>`;
+        svg += `<text x="${W - 6}" y="${cy + 4}" text-anchor="end" font-size="12" font-weight="700" fill="${c}">${p.inversePct}%</text>`;
+      });
+      svg += `</svg>`;
+      const el = document.getElementById("spectrum-chart");
+      el.innerHTML = svg;
+      el.querySelectorAll("[data-svg-id]").forEach(n => n.addEventListener("click", () => openDetail(n.dataset.svgId)));
+    }
+
+    function renderLeaderboardRows(sorted) {
+      const tbody = document.getElementById("leaderboard-tbody");
+      const cards = document.getElementById("leaderboard-cards");
+      tbody.innerHTML = sorted.map((p, i) => {
+        const b = getBand(p.total);
+        const g = p.group === "f" ? " (F)" : p.group === "m" ? " (H)" : "";
+        return `<tr>
+          <td class="mono muted small tabular">${i + 1}</td>
+          <td><button class="link-btn" data-open="${esc(p.id)}">${esc(p.name)}</button><span class="small muted">${g}</span></td>
+          <td class="mono tabular" style="text-align:right;font-weight:600">${p.total} <span class="small muted">/80</span></td>
+          <td><div class="flex-bar"><div class="bar-bg"><div class="bar-inner" style="width:${p.inversePct}%;background:var(${b.colorVar})"></div></div><span class="mono tabular small" style="width:36px;text-align:right;font-weight:700;color:var(${b.colorVar})">${p.inversePct}%</span></div></td>
+          <td><span class="pill" style="background:color-mix(in srgb,var(${b.colorVar}) 14%,transparent);color:var(${b.colorVar})">${b.short}</span></td>
+          <td style="text-align:right;white-space:nowrap">
+            <button class="btn btn-secondary btn-sm" data-open="${esc(p.id)}">Détail</button>
+            <button class="btn btn-outline btn-sm" data-copy="${esc(p.id)}">Code</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--error)" data-del="${esc(p.id)}" title="Supprimer">✕</button>
+          </td>
+        </tr>`;
+      }).join("");
+
+      cards.innerHTML = sorted.map((p, i) => {
+        const b = getBand(p.total);
+        return `<div class="subcard stack-sm">
+          <div class="row-between" style="flex-wrap:nowrap;align-items:flex-start">
+            <div style="min-width:0">
+              <div class="row-gap" style="flex-wrap:nowrap;gap:6px"><span class="mono small muted">#${i + 1}</span><button class="link-btn" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" data-open="${esc(p.id)}">${esc(p.name)}</button></div>
+              <div class="small muted tabular" style="margin-top:2px">EQ <strong style="color:var(--fg)">${p.total}/80</strong> · ${b.short}</div>
+            </div>
+            <span class="mono tabular" style="font-size:18px;font-weight:700;color:var(${b.colorVar})">${p.inversePct}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-inner" style="width:${p.inversePct}%;background:var(${b.colorVar})"></div></div>
+          <div class="row-gap" style="justify-content:flex-end">
+            <button class="btn btn-secondary btn-sm" data-open="${esc(p.id)}">Détail</button>
+            <button class="btn btn-outline btn-sm" data-copy="${esc(p.id)}">Code</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--error)" data-del="${esc(p.id)}">Suppr.</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      [tbody, cards].forEach(root => {
+        root.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.open)));
+        root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+          const p = state.participants.find(x => x.id === b.dataset.copy);
+          if (p) copyText(encodeParticipantCode(p), `Code de ${p.name} copié`);
+        }));
+        root.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => deleteParticipant(b.dataset.del)));
+      });
+    }
+
+    function renderSubscalesChart(sorted) {
+      const fg = cssVar("--fg"), muted = cssVar("--muted"), border = cssVar("--border");
+      const c1 = cssVar("--chart-1"), c2 = cssVar("--chart-2"), c3 = cssVar("--chart-3");
+      const list = sorted.slice(0, 12);
+      const W = 720, padL = 132, padR = 40, padT = 10, gH = 44;
+      const H = padT + list.length * gH + 26, cw = W - padL - padR;
+      const xOf = v => padL + (v / 100) * cw;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;display:block">`;
+      [0,25,50,75,100].forEach(t => {
+        const x = xOf(t);
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + list.length * gH}" stroke="${border}" stroke-dasharray="2,3"/>`;
+        svg += `<text x="${x}" y="${padT + list.length * gH + 18}" text-anchor="middle" font-size="12" fill="${muted}">${t}%</text>`;
+      });
+      list.forEach((p, idx) => {
+        const gy = padT + idx * gH;
+        const nm = p.name.length > 16 ? p.name.slice(0, 15) + "…" : p.name;
+        svg += `<text x="${padL - 10}" y="${gy + 25}" text-anchor="end" font-size="12" font-weight="550" fill="${fg}">${esc(nm)}</text>`;
+        [
+          { pct: Math.round((p.sub.cognitive / 22) * 100), y: gy + 6, c: c1 },
+          { pct: Math.round((p.sub.emotional / 22) * 100), y: gy + 17, c: c2 },
+          { pct: Math.round((p.sub.social / 12) * 100), y: gy + 28, c: c3 }
+        ].forEach(b => {
+          svg += `<rect x="${padL}" y="${b.y}" width="${Math.max(2, (b.pct / 100) * cw)}" height="8" rx="3" fill="${b.c}"/>`;
+        });
+      });
+      svg += `</svg>`;
+      document.getElementById("subscales-chart").innerHTML = svg;
+    }
+
+    function renderDivisive() {
+      const card = document.getElementById("divisive-card");
+      if (state.participants.length < 2) { card.classList.add("hidden"); return; }
+      card.classList.remove("hidden");
+      const stats = QUESTIONS.filter(q => !FILLER_IDS.has(q.id)).map(q => {
+        const vals = state.participants.map(p => p.answers ? p.answers[q.id] : undefined).filter(v => v !== undefined);
+        if (vals.length < 2) return null;
+        const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const variance = vals.reduce((a, b) => a + (b - m) ** 2, 0) / vals.length;
+        return { q, variance, vals };
+      }).filter(Boolean).sort((a, b) => b.variance - a.variance).slice(0, 4);
+
+      document.getElementById("divisive-list").innerHTML = stats.map(({ q, vals }) => {
+        const a = vals.filter(v => v <= 1).length, d = vals.length - a;
+        const pct = Math.round((a / vals.length) * 100);
+        return `<div class="subcard stack-sm" style="padding:12px">
+          <div style="font-weight:550;font-size:13px"><span class="mono small muted" style="margin-right:6px">#${q.id}</span>${esc(q.text)}</div>
+          <div class="flex-bar small muted tabular">
+            <span>D'accord (${a})</span>
+            <div class="bar-bg"><div style="width:${pct}%;background:var(--chart-1)"></div><div style="width:${100 - pct}%;background:var(--chart-5)"></div></div>
+            <span>Pas d'accord (${d})</span>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function openDetail(id) {
+      const p = state.participants.find(x => x.id === id);
+      if (!p) return;
+      state.detailId = id;
+      const b = getBand(p.total);
+      document.getElementById("detail-name").textContent = p.name;
+      const gTxt = p.group === "f" ? "Repère femme (47,2)" : p.group === "m" ? "Repère homme (41,8)" : "Repère général";
+      document.getElementById("detail-meta").textContent = `${gTxt} · ${p.mode === "40" ? "40 items" : "60 items"} · ${new Date(p.createdAt || Date.now()).toLocaleDateString("fr-FR")}`;
+      const badge = document.getElementById("detail-band-badge");
+      badge.textContent = b.label;
+      badge.style.background = `color-mix(in srgb, var(${b.colorVar}) 15%, transparent)`;
+      badge.style.color = `var(${b.colorVar})`;
+      badge.style.border = `1px solid color-mix(in srgb, var(${b.colorVar}) 35%, transparent)`;
+
+      document.getElementById("detail-eq").textContent = String(p.total);
+      document.getElementById("detail-pct").textContent = String(p.inversePct);
+      document.getElementById("detail-pct").style.color = `var(${b.colorVar})`;
+      document.getElementById("detail-band-desc").textContent = b.desc;
+
+      // Gauge
+      const W = 560, padL = 18, padR = 18, cw = W - padL - padR;
+      const xOf = v => padL + (v / 80) * cw;
+      const muted = cssVar("--muted"), dotC = cssVar(b.colorVar);
+      document.getElementById("detail-gauge").innerHTML = `
+        <svg viewBox="0 0 ${W} 68" style="width:100%;display:block">
+          <rect x="${xOf(0)}" y="24" width="${xOf(30) - xOf(0)}" height="12" rx="6" fill="${cssVar("--error")}" fill-opacity="0.28"/>
+          <rect x="${xOf(30)}" y="24" width="${xOf(52) - xOf(30)}" height="12" fill="${cssVar("--chart-1")}" fill-opacity="0.22"/>
+          <rect x="${xOf(52)}" y="24" width="${xOf(80) - xOf(52)}" height="12" rx="6" fill="${cssVar("--success")}" fill-opacity="0.26"/>
+          ${[{v:20.4,l:"TSA 20,4",y:54},{v:30,l:"30",y:15},{v:41.8,l:"H 41,8",y:54},{v:47.2,l:"F 47,2",y:15}].map(m =>
+            `<line x1="${xOf(m.v)}" y1="20" x2="${xOf(m.v)}" y2="40" stroke="${muted}" stroke-dasharray="2,2"/><text x="${xOf(m.v)}" y="${m.y}" text-anchor="middle" font-size="12" fill="${muted}">${m.l}</text>`
+          ).join("")}
+          <circle cx="${xOf(p.total)}" cy="30" r="9" fill="${dotC}" stroke="${cssVar("--surface")}" stroke-width="2.5"/>
+        </svg>`;
+
+      document.getElementById("detail-subscales").innerHTML = Object.entries(SUBSCALES).map(([k, def]) => {
+        const v = p.sub[k], pct = Math.round((v / def.max) * 100);
+        return `<div>
+          <div class="row-between small" style="margin-bottom:4px"><strong>${def.label}</strong><span class="mono muted tabular"><strong style="color:var(--fg)">${v}</strong> / ${def.max} (${pct}%)</span></div>
+          <div class="bar-bg"><div class="bar-inner" style="width:${pct}%;background:var(${def.colorVar})"></div></div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("detail-answers-list").innerHTML = QUESTIONS.map(q => {
+        const val = p.answers ? p.answers[q.id] : undefined;
+        const isF = FILLER_IDS.has(q.id);
+        const pts = scoreItem(q.id, val);
+        const c = isF ? "var(--muted)" : pts === 2 ? "var(--success)" : pts === 1 ? "var(--chart-1)" : "var(--error)";
+        return `<div class="ans-row">
+          <div><span class="mono muted" style="margin-right:4px">#${q.id}</span>${esc(q.text)}</div>
+          <div style="text-align:right;flex-shrink:0" class="tabular"><div style="font-weight:700;color:${c}">${isF ? "Distr." : `${pts} pt${pts > 1 ? "s" : ""}`}</div><div class="muted">${val !== undefined ? OPTIONS[val].short : "—"}</div></div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("detail-modal").classList.remove("hidden");
+    }
+
+    function closeDetail() {
+      document.getElementById("detail-modal").classList.add("hidden");
+      state.detailId = null;
+    }
+
+    function buildSummaryText() {
+      const sorted = getSorted("pct-desc");
+      if (!sorted.length) return "";
+      const lines = ["Résultats du test Quotient Empathique (EQ — Baron-Cohen & Wheelwright, 2004)", "Indice inversé (%) = (80 − EQ) / 80 (indicatif, non médical)", ""];
+      sorted.forEach((p, i) => lines.push(`${i + 1}. ${p.name} — Indice : ${p.inversePct}% | EQ : ${p.total}/80 (${getBand(p.total).short})`));
+      if (location.protocol.startsWith("http")) lines.push("", "Faire le test : " + location.origin + location.pathname);
+      return lines.join("\n");
+    }
+
+    function renderShare() {
+      const wrap = document.getElementById("share-preview-wrap");
+      if (!state.participants.length) wrap.classList.add("hidden");
+      else { wrap.classList.remove("hidden"); document.getElementById("share-summary-preview").textContent = buildSummaryText(); }
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    async function handleImportText(raw) {
+      const fb = document.getElementById("import-feedback");
+      const txt = raw.trim();
+      if (!txt) { fb.textContent = "Collez au moins un code EQ1:… ou du JSON."; fb.style.borderColor = "var(--warning)"; fb.style.color = "var(--warning)"; fb.classList.remove("hidden"); return; }
+
+      const batch = [];
+      let errors = 0;
+      if (txt.startsWith("{") || txt.startsWith("[")) {
+        try {
+          const arr = Array.isArray(JSON.parse(txt)) ? JSON.parse(txt) : [JSON.parse(txt)];
+          arr.forEach(item => {
+            if (item && typeof item.name === "string" && item.answers) {
+              batch.push({ id: item.id || genId(), name: item.name.slice(0,32), group: ["f","m","ns"].includes(item.group) ? item.group : "ns", mode: item.mode === "40" ? "40" : "60", createdAt: item.createdAt || Date.now(), answers: item.answers, ...computeScores(item.answers) });
+            } else errors++;
+          });
+        } catch { errors++; }
+      } else {
+        txt.split(/\s+/).filter(Boolean).forEach(line => {
+          if (!line.startsWith("EQ1:")) return;
+          try { batch.push(decodeParticipantCode(line)); } catch { errors++; }
+        });
+      }
+
+      if (!batch.length) {
+        fb.textContent = "Aucun code valide trouvé.";
+        fb.style.borderColor = "var(--error)"; fb.style.color = "var(--error)"; fb.classList.remove("hidden");
+        return;
+      }
+
+      if (state.serverMode) {
+        const res = await fetch("/api/participants/import", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ participants: batch })
+        });
+        if (res.ok) { const d = await res.json(); state.participants = d.participants; errors += d.errors || 0; }
+      } else {
+        batch.forEach(p => {
+          const i = state.participants.findIndex(x => x.id === p.id);
+          if (i >= 0) state.participants[i] = p; else state.participants.push(p);
+        });
+        saveLocalParticipants();
+      }
+
+      fb.textContent = `${batch.length} participant${batch.length > 1 ? "s" : ""} importé${batch.length > 1 ? "s" : ""}${errors ? ` (${errors} ignoré${errors > 1 ? "s" : ""})` : ""}.`;
+      fb.style.borderColor = "var(--success)"; fb.style.color = "var(--success)"; fb.classList.remove("hidden");
+      document.getElementById("import-textarea").value = "";
+      renderAll();
+    }
+
+    function renderAll() {
+      renderBadges();
+      if (state.tab === "home") renderHome();
+      if (state.tab === "quiz") renderQuiz();
+      if (state.tab === "results") renderResults();
+      if (state.tab === "share") renderShare();
+      if (state.detailId) openDetail(state.detailId);
+    }
+
+    function bindEvents() {
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+      document.getElementById("header-new-btn").addEventListener("click", () => { setTab("home"); setTimeout(() => document.getElementById("input-name").focus(), 100); });
+      document.getElementById("start-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("input-name").value.trim();
+        if (!name) return;
+        const group = document.getElementById("input-group").value;
+        const mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+        state.draft = { name, group, mode, answers: {}, currentIndex: 0, viewMode: "single", listPage: 0 };
+        saveDraft();
+        document.getElementById("input-name").value = "";
+        setTab("quiz");
+      });
+      document.getElementById("resume-draft-btn").addEventListener("click", () => setTab("quiz"));
+      document.getElementById("load-demo-btn").addEventListener("click", loadDemoParticipants);
+      document.getElementById("results-empty-demo").addEventListener("click", loadDemoParticipants);
+      document.getElementById("results-empty-start").addEventListener("click", () => setTab("home"));
+      document.getElementById("home-go-results-btn").addEventListener("click", () => setTab("results"));
+      document.getElementById("home-refresh-btn").addEventListener("click", () => fetchServerParticipants(false));
+      document.getElementById("results-refresh-btn").addEventListener("click", () => fetchServerParticipants(false));
+      document.getElementById("quiz-empty-btn").addEventListener("click", () => setTab("home"));
+
+      document.getElementById("quiz-view-toggle").addEventListener("click", () => {
+        if (!state.draft) return;
+        state.draft.viewMode = state.draft.viewMode === "list" ? "single" : "list";
+        state.draft.listPage = Math.floor(state.draft.currentIndex / 10);
+        saveDraft(); renderQuiz();
+      });
+      document.getElementById("quiz-cancel-btn").addEventListener("click", () => { state.draft = null; saveDraft(); showToast("Session abandonnée"); setTab("home"); });
+      document.getElementById("q-prev-btn").addEventListener("click", () => { if (state.draft && state.draft.currentIndex > 0) { state.draft.currentIndex--; saveDraft(); renderQuiz(); } });
+      document.getElementById("q-next-btn").addEventListener("click", () => { if (state.draft && state.draft.currentIndex < getActiveQuestions().length - 1) { state.draft.currentIndex++; saveDraft(); renderQuiz(); } });
+      document.getElementById("q-finish-btn").addEventListener("click", finishQuiz);
+      document.getElementById("list-finish-btn").addEventListener("click", finishQuiz);
+      document.getElementById("list-prev-page").addEventListener("click", () => { if (state.draft && state.draft.listPage > 0) { state.draft.listPage--; saveDraft(); renderQuiz(); } });
+      document.getElementById("list-next-page").addEventListener("click", () => { if (state.draft && state.draft.listPage < Math.ceil(getActiveQuestions().length / 10) - 1) { state.draft.listPage++; saveDraft(); renderQuiz(); } });
+      document.getElementById("sort-select").addEventListener("change", e => { state.sortBy = e.target.value; renderResults(); });
+
+      document.getElementById("detail-close-btn").addEventListener("click", closeDetail);
+      document.getElementById("detail-modal").addEventListener("click", e => { if (e.target.id === "detail-modal") closeDetail(); });
+      document.getElementById("detail-copy-code-btn").addEventListener("click", () => {
+        const p = state.participants.find(x => x.id === state.detailId);
+        if (p) copyText(encodeParticipantCode(p), `Code de ${p.name} copié`);
+      });
+      document.getElementById("detail-next-friend-btn").addEventListener("click", () => { closeDetail(); setTab("home"); setTimeout(() => document.getElementById("input-name").focus(), 100); });
+      document.getElementById("detail-go-ranking-btn").addEventListener("click", () => { closeDetail(); setTab("results"); });
+
+      document.getElementById("copy-link-btn").addEventListener("click", () => copyText(location.origin + location.pathname, "Lien du site copié !"));
+      document.getElementById("copy-summary-btn").addEventListener("click", () => state.participants.length ? copyText(buildSummaryText(), "Récapitulatif copié !") : showToast("Aucun résultat"));
+      document.getElementById("copy-all-codes-btn").addEventListener("click", () => state.participants.length ? copyText(state.participants.map(encodeParticipantCode).join("\n"), `${state.participants.length} codes copiés`) : showToast("Aucun code"));
+      document.getElementById("export-csv-btn").addEventListener("click", () => {
+        if (!state.participants.length) return showToast("Aucune donnée");
+        const header = "Rang,Participant,Genre,Score_EQ_80,Indice_Inverse_Pct,Niveau,Empathie_Cognitive_22,Empathie_Emotionnelle_22,Habiletes_Sociales_12,Autres_24";
+        const rows = getSorted("pct-desc").map((p, i) => [i+1, `"${p.name.replace(/"/g,'""')}"`, p.group, p.total, p.inversePct, `"${getBand(p.total).short}"`, p.sub.cognitive, p.sub.emotional, p.sub.social, p.sub.other].join(","));
+        downloadFile("\uFEFF" + [header, ...rows].join("\n"), "quotient_empathique_groupe.csv", "text/csv;charset=utf-8");
+      });
+      document.getElementById("export-json-btn").addEventListener("click", () => {
+        if (!state.participants.length) return showToast("Aucune donnée");
+        downloadFile(JSON.stringify(state.participants, null, 2), "quotient_empathique_sauvegarde.json", "application/json");
+      });
+      document.getElementById("import-apply-btn").addEventListener("click", () => handleImportText(document.getElementById("import-textarea").value));
+      document.getElementById("import-file-input").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => handleImportText(String(r.result || "")); r.readAsText(f); e.target.value = "";
+      });
+
+      const rBtn = document.getElementById("reset-all-btn"), rOk = document.getElementById("reset-confirm-btn"), rNo = document.getElementById("reset-cancel-btn");
+      rBtn.addEventListener("click", () => { rBtn.classList.add("hidden"); rOk.classList.remove("hidden"); rNo.classList.remove("hidden"); });
+      rNo.addEventListener("click", () => { rBtn.classList.remove("hidden"); rOk.classList.add("hidden"); rNo.classList.add("hidden"); });
+      rOk.addEventListener("click", async () => { rBtn.classList.remove("hidden"); rOk.classList.add("hidden"); rNo.classList.add("hidden"); await resetAllParticipants(); });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && state.detailId) return closeDetail();
+        if (state.tab !== "quiz" || !state.draft || state.draft.viewMode !== "single") return;
+        if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) return;
+        const qs = getActiveQuestions(), q = qs[state.draft.currentIndex];
+        if (!q) return;
+        if (["1","2","3","4"].includes(e.key)) { e.preventDefault(); handleSingleAnswer(q.id, Number(e.key) - 1); }
+        else if (e.key === "ArrowLeft" && state.draft.currentIndex > 0) { state.draft.currentIndex--; saveDraft(); renderQuiz(); }
+        else if (e.key === "ArrowRight" && state.draft.currentIndex < qs.length - 1) { state.draft.currentIndex++; saveDraft(); renderQuiz(); }
+        else if (e.key === "Enter" && qs.every(item => state.draft.answers[item.id] !== undefined)) finishQuiz();
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>
